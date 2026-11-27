@@ -11,6 +11,7 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
 import { queuedRunEditBlockedReason } from "@t3tools/client-runtime/queued-run-edit";
 import { ScrollToEndButton, WorkspaceFileDropOverlay } from "./chat/TimelineOverlays";
+import { ChatTelemetryBar } from "../custom/chat-telemetry/ChatTelemetryBar";
 import { usePasteToFocusComposer } from "./chat/usePasteToFocusComposer";
 import { useFocusComposerOnThreadOpen } from "./chat/useFocusComposerOnThreadOpen";
 import { configuredHostedAppUrl } from "../hostedPairing";
@@ -3612,6 +3613,24 @@ export default function ChatView(props: ChatViewProps) {
             />
           </header>
         )}
+
+        <ChatTelemetryBar
+          environmentId={activeThread.environmentId}
+          threadId={activeThread.id}
+          isServerThread={isServerThread}
+          modelLabel={activeUsageModel ?? null}
+          worktreePath={activeThread.worktreePath}
+          gitSummary={{
+            branch: gitStatusQuery.data?.refName ?? activeThreadBranch ?? null,
+            aheadCount: gitStatusQuery.data?.aheadCount,
+            behindCount: gitStatusQuery.data?.behindCount,
+            additions: gitStatusQuery.data?.workingTree?.insertions,
+            deletions: gitStatusQuery.data?.workingTree?.deletions,
+            hasWorkingTreeChanges: gitStatusQuery.data?.hasWorkingTreeChanges,
+          }}
+          contextWindow={activeContextWindow}
+          turnItems={serverVisibleTurnItems ?? []}
+        />
 
         <div className="relative flex min-h-0 min-w-0 flex-1">
           <ThreadFindCanvas
